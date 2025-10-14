@@ -1,0 +1,43 @@
+# Core dependencies
+requests>=2.31.0
+boto3>=1.34.0
+botocore>=1.34.0
+
+# GitHub API
+PyGithub>=2.1.1
+
+# Code parsing
+tree-sitter>=0.20.4
+tree-sitter-c>=0.20.0
+tree-sitter-cpp>=0.20.0
+
+# Data processing
+pandas>=2.1.0
+numpy>=1.24.0
+tqdm>=4.66.0
+
+# AWS CDK
+aws-cdk-lib>=2.100.0
+constructs>=10.0.0
+
+# Model training (for SageMaker option)
+torch>=2.1.0
+transformers>=4.36.0
+peft>=0.7.0
+accelerate>=0.25.0
+bitsandbytes>=0.41.0
+
+# Inference API
+fastapi>=0.104.0
+uvicorn>=0.24.0
+pydantic>=2.5.0
+
+# Evaluation
+pytest>=7.4.0
+subprocess32>=3.5.4; python_version < '3.0'
+
+# Utilities
+python-dotenv>=1.0.0
+pyyaml>=6.0.1
+jsonlines>=4.0.0
+

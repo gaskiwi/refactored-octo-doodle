@@ -1,0 +1,124 @@
+# Training Configuration for Code Optimizer
+
+# Model Configuration
+model:
+  name: "CodeLlama-34b-Instruct"
+  base_model_id: "meta-llama/CodeLlama-34b-Instruct-hf"  # HuggingFace model ID
+  context_length: 16384
+  
+# Training Hyperparameters
+training:
+  # Optimization
+  learning_rate: 1.0e-5
+  learning_rate_scheduler: "cosine"
+  warmup_ratio: 0.03
+  weight_decay: 0.01
+  
+  # Batch sizes
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4
+  
+  # Training duration
+  num_train_epochs: 3
+  max_steps: -1  # -1 means train for full epochs
+  
+  # Evaluation
+  eval_strategy: "steps"
+  eval_steps: 500
+  save_strategy: "steps"
+  save_steps: 500
+  save_total_limit: 3
+  
+  # Logging
+  logging_steps: 50
+  log_level: "info"
+  
+  # Mixed precision
+  fp16: false
+  bf16: true  # Use bfloat16 on modern GPUs
+
+# LoRA Configuration (for parameter-efficient fine-tuning)
+lora:
+  enabled: true
+  r: 16  # LoRA rank
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  bias: "none"
+  task_type: "CAUSAL_LM"
+
+# Dataset Configuration
+dataset:
+  train_file: "s3://your-bucket/datasets/train.jsonl.gz"
+  validation_file: "s3://your-bucket/datasets/val.jsonl.gz"
+  test_file: "s3://your-bucket/datasets/test.jsonl.gz"
+  max_seq_length: 8192
+  preprocessing_num_workers: 8
+
+# AWS Bedrock Configuration
+bedrock:
+  region: "us-west-2"
+  model_id: "cohere.command-text-v14"  # Bedrock model for fine-tuning
+  training_data_uri: "s3://your-bucket/datasets/train.jsonl.gz"
+  validation_data_uri: "s3://your-bucket/datasets/val.jsonl.gz"
+  output_data_uri: "s3://your-bucket/models/finetuned/"
+  role_arn: "arn:aws:iam::ACCOUNT:role/BedrockRole"
+  
+  # Bedrock hyperparameters
+  hyperparameters:
+    epochCount: "3"
+    batchSize: "8"
+    learningRate: "0.00001"
+
+# SageMaker Configuration
+sagemaker:
+  region: "us-west-2"
+  instance_type: "ml.g5.2xlarge"
+  instance_count: 1
+  
+  # Spot training configuration
+  use_spot_instances: true
+  max_run: 259200  # 72 hours in seconds
+  max_wait: 259200  # Max time to wait for spot instances
+  
+  # Checkpointing
+  checkpoint_s3_uri: "s3://your-bucket/checkpoints/"
+  checkpoint_local_path: "/opt/ml/checkpoints"
+  
+  # Output
+  output_path: "s3://your-bucket/models/"
+  
+  # Distributed training
+  distribution:
+    smdistributed:
+      dataparallel:
+        enabled: true
+
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "instruction_count_reduction"
+    - "compilation_success_rate"
+    - "semantic_equivalence"
+  
+  # Benchmarking
+  benchmark_suite: "test"
+  compare_against_gcc: true
+  gcc_optimization_level: "O3"
+
+# Infrastructure
+infrastructure:
+  vpc_id: null  # Will be set from SSM parameter
+  security_group_id: null  # Will be set from SSM parameter
+  subnets: []  # Will be populated from VPC
+  efs_id: null  # Will be set from SSM parameter
+  s3_bucket: null  # Will be set from SSM parameter
+

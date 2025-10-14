@@ -1,0 +1,88 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+ENV/
+env/
+.venv
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# CDK
+cdk.out/
+cdk.context.json
+.cdk.staging/
+
+# Data files
+collected_code/
+*.jsonl
+*.jsonl.gz
+compiled_functions/
+datasets/
+
+# Models
+*.pt
+*.pth
+*.bin
+*.ckpt
+models/
+checkpoints/
+
+# Logs
+*.log
+logs/
+*.prof
+
+# AWS
+.aws/
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Test outputs
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Docker
+*.tar
+*.tar.gz
+
