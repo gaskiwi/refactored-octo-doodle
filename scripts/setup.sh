@@ -1,5 +1,6 @@
 #!/bin/bash
 # Setup script for Code Optimizer
+# Supports C, C++, Python (Cython), and JavaScript (emscripten) pipelines
 
 set -e
 
@@ -18,14 +19,46 @@ if [ "$(printf '%s\n' "$required_version" "$python_version" | sort -V | head -n1
 fi
 echo "✓ Python $python_version found"
 
-# Check for compilers
-echo "Checking for compilers..."
+# Check for C/C++ compilers
+echo "Checking for C/C++ compilers..."
 if ! command -v gcc &> /dev/null; then
     echo "Warning: gcc not found. Please install: sudo apt-get install gcc"
 fi
 
 if ! command -v clang &> /dev/null; then
     echo "Warning: clang not found. Please install: sudo apt-get install clang"
+fi
+
+# Check for Cython (Python compilation)
+echo "Checking for Cython..."
+if ! command -v cython &> /dev/null; then
+    echo "Warning: cython not found. Will be installed via pip. For system-wide: pip install cython"
+fi
+
+# Check for Node.js (JavaScript fallback bytecode)
+echo "Checking for Node.js..."
+if ! command -v node &> /dev/null; then
+    echo "Warning: node not found. Required for JavaScript support. Install from https://nodejs.org/"
+else
+    node_version=$(node --version 2>&1)
+    echo "✓ Node.js $node_version found"
+fi
+
+# Check for emscripten (JavaScript WASM compilation)
+echo "Checking for emscripten..."
+if ! command -v emcc &> /dev/null; then
+    echo "Warning: emcc (emscripten) not found."
+    echo "  JavaScript support will fall back to V8 bytecode."
+    echo "  To install: https://emscripten.org/docs/getting_started/downloads.html"
+else
+    emcc_version=$(emcc --version 2>&1 | head -1)
+    echo "✓ emscripten found: $emcc_version"
+fi
+
+# Check for wasm2wat (WABT toolkit)
+echo "Checking for wasm2wat..."
+if ! command -v wasm2wat &> /dev/null; then
+    echo "Warning: wasm2wat not found. Install WABT: sudo apt-get install wabt"
 fi
 
 # Check AWS CLI
@@ -101,12 +134,14 @@ fi
 
 # Run tests
 echo "Running tests..."
-pytest code_optimizer/evaluation/test_suite.py -v --tb=short || echo "Some tests failed - this is expected if compilers are not fully configured"
+pytest evaluation/test_suite.py -v --tb=short || echo "Some tests failed - this is expected if compilers are not fully configured"
 
 echo ""
 echo "========================================="
 echo "Setup Complete!"
 echo "========================================="
+echo ""
+echo "Supported languages: C, C++, Python, JavaScript"
 echo ""
 echo "Next steps:"
 echo "1. Edit .env file with your credentials"
@@ -118,4 +153,3 @@ echo "  source venv/bin/activate"
 echo "  source .env"
 echo "  python -m dataset_generation.code_collector"
 echo ""
-
